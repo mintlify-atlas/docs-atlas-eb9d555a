@@ -1,0 +1,126 @@
+{
+  "projectType": "api-service",
+  "projectName": "Chunkr",
+  "projectDescription": "Open-source document intelligence API that converts PDFs, PPTs, Word docs, and images into RAG/LLM-ready chunks with layout analysis, OCR, and semantic processing.",
+  "theme": "aspen",
+  "primaryColor": "#2563eb",
+  "lightColor": "#3b82f6",
+  "darkColor": "#1e40af",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Getting Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "installation"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/overview",
+              "concepts/pipelines",
+              "concepts/segmentation",
+              "concepts/ocr",
+              "concepts/chunking"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration/llm-models",
+              "configuration/task-settings",
+              "configuration/segment-processing",
+              "configuration/output-formats"
+            ]
+          },
+          {
+            "group": "Deployment",
+            "pages": [
+              "deployment/docker-compose",
+              "deployment/gpu-setup",
+              "deployment/environment-variables",
+              "deployment/scaling"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/processing-documents",
+              "guides/custom-chunking",
+              "guides/using-vlm",
+              "guides/migration-guide"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "api/overview",
+              "api/authentication",
+              "api/errors"
+            ]
+          },
+          {
+            "group": "Tasks",
+            "pages": [
+              "api/tasks/create",
+              "api/tasks/get",
+              "api/tasks/update",
+              "api/tasks/delete",
+              "api/tasks/cancel",
+              "api/tasks/list"
+            ]
+          },
+          {
+            "group": "Models",
+            "pages": [
+              "api/models/task",
+              "api/models/configuration",
+              "api/models/output",
+              "api/models/segments"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Document layout analysis and segmentation",
+    "Multi-strategy OCR with bounding boxes",
+    "Vision-Language Model (VLM) processing",
+    "Semantic chunking for RAG pipelines",
+    "Structured HTML and Markdown output",
+    "Support for PDF, PPT, Word, and image formats",
+    "Configurable LLM models (OpenAI, Google AI, OpenRouter, self-hosted)",
+    "Async task processing with status polling",
+    "Docker-based microservices architecture",
+    "GPU and CPU deployment options"
+  ],
+  "publicApiSurface": [
+    "POST /api/v1/task - Create document processing task",
+    "GET /api/v1/task/{task_id} - Retrieve task status and results",
+    "PATCH /api/v1/task/{task_id} - Update task configuration",
+    "DELETE /api/v1/task/{task_id} - Delete task",
+    "GET /api/v1/task/{task_id}/cancel - Cancel running task",
+    "GET /api/v1/tasks - List all tasks",
+    "GET /health - Health check endpoint",
+    "GET /llm/models - Get available LLM models",
+    "Configuration.segmentation_strategy - Layout analysis strategy",
+    "Configuration.ocr_strategy - OCR processing strategy",
+    "Configuration.chunk_processing - Chunking configuration",
+    "Configuration.segment_processing - Segment processing options",
+    "SegmentationStrategy - Auto, Chunkr, LayoutLM, YOLO",
+    "OcrStrategy - Auto, AllPages, Default",
+    "GenerationStrategy - Auto, Default, LLM",
+    "SegmentFormat - Html, Markdown"
+  ]
+}
