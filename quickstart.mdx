@@ -1,80 +1,427 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: Quickstart
+description: Get started with Chunkr in minutes - make your first API request and process documents
 ---
 
-## Get started in three steps
+# Quickstart Guide
 
-Get your documentation site running locally and make your first customization.
+This guide will help you make your first API request to Chunkr and process a document. We'll cover both local deployment and using the Cloud API.
 
-### Step 1: Set up your local environment
+<Info>
+This quickstart assumes you have Chunkr running locally. If you haven't installed it yet, check out the [Installation Guide](/installation).
+</Info>
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+## Prerequisites
 
-### Step 2: Deploy your changes
+<Steps>
+  <Step title="Chunkr is Running">
+    Ensure your Chunkr services are up and running:
+    ```bash
+    docker compose ps
+    ```
+    You should see all services in "Up" state.
+  </Step>
+  
+  <Step title="Access the Services">
+    Verify you can access:
+    - API: `http://localhost:8000`
+    - Web UI: `http://localhost:5173`
+  </Step>
+  
+  <Step title="LLM Configuration">
+    Make sure you've configured at least one LLM in `models.yaml`. See the [Installation Guide](/installation#llm-configuration) for details.
+  </Step>
+</Steps>
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+## Making Your First Request
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+### Using the Web UI
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+The easiest way to get started is using the built-in web interface:
 
-### Step 3: Go live
+<Steps>
+  <Step title="Open the Web UI">
+    Navigate to `http://localhost:5173` in your browser
+  </Step>
+  
+  <Step title="Upload a Document">
+    Click the upload area and select a PDF, Word doc, PowerPoint, or image file
+  </Step>
+  
+  <Step title="Configure Processing">
+    Choose your processing options:
+    - **OCR Strategy**: `All` (process all pages) or `Auto` (selective)
+    - **Segmentation Strategy**: `LayoutAnalysis` (detailed) or `Page` (simple)
+    - **High Resolution**: Enable for better quality (adds ~7s per page)
+  </Step>
+  
+  <Step title="View Results">
+    Watch your document process in real-time and explore the structured output
+  </Step>
+</Steps>
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+### Using the API
 
-## Next steps
+For programmatic access, use the REST API. Here's how to process a document:
 
-Now that you have your docs running, explore these key features:
+<CodeGroup>
 
-<CardGroup cols={2}>
+```bash cURL
+curl -X POST http://localhost:8000/api/v1/task/parse \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -d '{
+    "file": "https://example.com/document.pdf",
+    "ocr_strategy": "Auto",
+    "segmentation_strategy": "LayoutAnalysis",
+    "high_resolution": true
+  }'
+```
 
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
+```python Python
+import requests
+import json
 
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
+# Create a task
+response = requests.post(
+    "http://localhost:8000/api/v1/task/parse",
+    headers={
+        "Authorization": "Bearer YOUR_API_KEY",
+        "Content-Type": "application/json"
+    },
+    json={
+        "file": "https://example.com/document.pdf",
+        "ocr_strategy": "Auto",
+        "segmentation_strategy": "LayoutAnalysis",
+        "high_resolution": True
+    }
+)
 
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
+task = response.json()
+print(f"Task ID: {task['task_id']}")
+print(f"Status: {task['status']}")
+```
 
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
+```javascript JavaScript
+const response = await fetch('http://localhost:8000/api/v1/task/parse', {
+  method: 'POST',
+  headers: {
+    'Authorization': 'Bearer YOUR_API_KEY',
+    'Content-Type': 'application/json'
+  },
+  body: JSON.stringify({
+    file: 'https://example.com/document.pdf',
+    ocr_strategy: 'Auto',
+    segmentation_strategy: 'LayoutAnalysis',
+    high_resolution: true
+  })
+});
 
-</CardGroup>
+const task = await response.json();
+console.log('Task ID:', task.task_id);
+console.log('Status:', task.status);
+```
+
+</CodeGroup>
 
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+For local development without authentication, you can omit the `Authorization` header. Authentication is required when deploying to production.
 </Note>
+
+### Using Base64 Encoded Files
+
+You can also upload files directly as base64:
+
+```python Python
+import base64
+import requests
+
+# Read and encode file
+with open('document.pdf', 'rb') as f:
+    file_data = base64.b64encode(f.read()).decode('utf-8')
+    file_base64 = f"data:application/pdf;base64,{file_data}"
+
+# Create task with base64 file
+response = requests.post(
+    "http://localhost:8000/api/v1/task/parse",
+    json={
+        "file": file_base64,
+        "file_name": "document.pdf",
+        "ocr_strategy": "Auto",
+        "segmentation_strategy": "LayoutAnalysis"
+    }
+)
+
+task = response.json()
+```
+
+## Polling for Results
+
+Document processing is asynchronous. Use the task ID to check status and retrieve results:
+
+<CodeGroup>
+
+```bash cURL
+curl http://localhost:8000/api/v1/task/{task_id} \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+
+```python Python
+import requests
+import time
+
+def wait_for_task(task_id):
+    url = f"http://localhost:8000/api/v1/task/{task_id}"
+    
+    while True:
+        response = requests.get(url)
+        task = response.json()
+        
+        status = task['status']
+        print(f"Status: {status}")
+        
+        if status == 'Succeeded':
+            return task
+        elif status == 'Failed':
+            raise Exception(f"Task failed: {task.get('message')}")
+        
+        time.sleep(2)  # Poll every 2 seconds
+
+# Use it
+result = wait_for_task(task['task_id'])
+print(f"Processed {len(result['output'])} pages")
+```
+
+```javascript JavaScript
+async function waitForTask(taskId) {
+  const url = `http://localhost:8000/api/v1/task/${taskId}`;
+  
+  while (true) {
+    const response = await fetch(url);
+    const task = await response.json();
+    
+    console.log('Status:', task.status);
+    
+    if (task.status === 'Succeeded') {
+      return task;
+    } else if (task.status === 'Failed') {
+      throw new Error(`Task failed: ${task.message}`);
+    }
+    
+    await new Promise(resolve => setTimeout(resolve, 2000));
+  }
+}
+
+// Use it
+const result = await waitForTask(task.task_id);
+console.log(`Processed ${result.output.length} pages`);
+```
+
+</CodeGroup>
+
+## Understanding the Response
+
+The task response contains rich structured data:
+
+```json
+{
+  "task_id": "550e8400-e29b-41d4-a716-446655440000",
+  "status": "Succeeded",
+  "created_at": "2026-03-02T10:00:00Z",
+  "finished_at": "2026-03-02T10:00:15Z",
+  "file_name": "document.pdf",
+  "page_count": 5,
+  "output": [
+    {
+      "page_number": 1,
+      "segments": [
+        {
+          "segment_id": "seg_001",
+          "segment_type": "Title",
+          "content": "<h1>Document Title</h1>",
+          "text": "Document Title",
+          "bbox": {
+            "left": 100,
+            "top": 50,
+            "width": 400,
+            "height": 60
+          },
+          "confidence": 0.98
+        },
+        {
+          "segment_id": "seg_002",
+          "segment_type": "Text",
+          "content": "<p>This is the document content...</p>",
+          "text": "This is the document content...",
+          "bbox": {...}
+        }
+      ]
+    }
+  ]
+}
+```
+
+<Accordion title="Response Fields Explained">
+  - **task_id**: Unique identifier for tracking this task
+  - **status**: Current state (`Starting`, `Processing`, `Succeeded`, `Failed`)
+  - **output**: Array of pages, each containing segments
+  - **segments**: Individual layout elements (Title, Text, Table, Picture, etc.)
+  - **content**: Generated HTML or Markdown based on configuration
+  - **text**: Raw OCR-extracted text
+  - **bbox**: Bounding box coordinates (left, top, width, height)
+  - **segment_type**: Element type (Title, SectionHeader, Text, ListItem, Table, Picture, Caption, Formula, Footnote, PageHeader, PageFooter)
+</Accordion>
+
+## Configuration Options
+
+### OCR Strategy
+
+Controls how OCR is applied:
+
+- **`All`** (default): Process all pages with OCR (~0.5s penalty per page)
+- **`Auto`**: Selective OCR only where needed; uses existing text layer when available
+
+### Segmentation Strategy
+
+Controls layout analysis:
+
+- **`LayoutAnalysis`** (default): Detect all layout elements with bounding boxes
+- **`Page`**: Treat each page as a single segment (faster, less detailed)
+
+### Additional Options
+
+```json
+{
+  "high_resolution": true,        // Use high-res images (~7s per page)
+  "expires_in": 3600,             // Task expiration in seconds
+  "error_handling": "Fail",       // "Fail" or "Continue" on errors
+  "chunk_processing": {           // Configure semantic chunking
+    "target_length": 512
+  },
+  "segment_processing": {         // Per-segment format configuration
+    "table": {
+      "format": "Markdown",
+      "strategy": "LLM"           // Use LLM for table extraction
+    },
+    "picture": {
+      "format": "Html",
+      "strategy": "LLM"           // Generate image descriptions
+    }
+  }
+}
+```
+
+<Warning>
+High-resolution processing significantly improves quality but adds ~7 seconds per page. Use it for documents requiring precise extraction.
+</Warning>
+
+## Common Use Cases
+
+### RAG/LLM Pipeline
+
+Extract chunks for embedding and retrieval:
+
+```python
+# Process with semantic chunking
+response = requests.post(
+    "http://localhost:8000/api/v1/task/parse",
+    json={
+        "file": file_url,
+        "chunk_processing": {
+            "target_length": 512
+        },
+        "segment_processing": {
+            "text": {"format": "Markdown"}
+        }
+    }
+)
+
+# Extract chunks for embedding
+task = wait_for_task(response.json()['task_id'])
+for page in task['output']:
+    for segment in page['segments']:
+        # Embed segment['content'] or segment['text']
+        pass
+```
+
+### Table Extraction
+
+Extract structured tables with LLM enhancement:
+
+```python
+response = requests.post(
+    "http://localhost:8000/api/v1/task/parse",
+    json={
+        "file": file_url,
+        "segment_processing": {
+            "table": {
+                "format": "Markdown",
+                "strategy": "LLM"  # AI-enhanced structure
+            }
+        }
+    }
+)
+```
+
+### Image Description
+
+Generate descriptions for images using VLM:
+
+```python
+response = requests.post(
+    "http://localhost:8000/api/v1/task/parse",
+    json={
+        "file": file_url,
+        "segment_processing": {
+            "picture": {
+                "format": "Html",
+                "strategy": "LLM"  # Generate descriptions
+            }
+        }
+    }
+)
+```
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="API Reference" icon="book" href="/api-reference">
+    Explore all API endpoints and parameters
+  </Card>
+  <Card title="Configuration" icon="sliders" href="/configuration">
+    Learn about advanced configuration options
+  </Card>
+  <Card title="Installation" icon="docker" href="/installation">
+    Deploy Chunkr to production
+  </Card>
+  <Card title="Examples" icon="code" href="/examples">
+    See more code examples and use cases
+  </Card>
+</CardGroup>
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Task fails immediately">
+    Check that:
+    - Your LLM is configured in `models.yaml`
+    - The file URL is accessible or base64 is valid
+    - All required services are running (`docker compose ps`)
+  </Accordion>
+  
+  <Accordion title="Processing is very slow">
+    Consider:
+    - Using `Auto` OCR strategy instead of `All`
+    - Disabling `high_resolution` if not needed
+    - Deploying with GPU support (see [Installation](/installation))
+    - Scaling up worker replicas in `compose.yaml`
+  </Accordion>
+  
+  <Accordion title="LLM processing fails">
+    Verify:
+    - API key is valid in `models.yaml`
+    - LLM endpoint is reachable
+    - Rate limits aren't exceeded
+    - Model supports the OpenAI-compatible format
+  </Accordion>
+</AccordionGroup>
